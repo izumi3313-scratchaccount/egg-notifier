@@ -1,0 +1,27 @@
+name: Update Scratch Egg
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install libraries
+        run: pip install requests scratchattach
+
+      - name: Run script
+        env:
+          SCRATCH_USER: ${{ secrets.SCRATCH_USER }}
+          SCRATCH_PASS: ${{ secrets.SCRATCH_PASS }}
+        run: python update_egg.py
