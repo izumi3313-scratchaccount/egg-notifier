@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-script:
     runs-on: ubuntu-latest
@@ -18,10 +21,15 @@ jobs:
           python-version: '3.11'
 
       - name: Install libraries
-        run: pip install requests scratchattach
+        run: pip install requests
 
       - name: Run script
-        env:
-          SCRATCH_USER: ${{ secrets.SCRATCH_USER }}
-          SCRATCH_PASS: ${{ secrets.SCRATCH_PASS }}
         run: python update_egg.py
+
+      - name: Save egg.json
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add egg.json
+          git commit -m "Update egg data" || exit 0
+          git push
